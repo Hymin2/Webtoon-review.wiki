@@ -119,12 +119,96 @@ public class RequestResponseBodyMethodProcessor extends AbstractMessageConverter
 
 `writeWithMessageConverters()`에서 드디어 우리가 작성한 `testSlice()` 메소드의 `returnValue`를 변환하는 메소드를 실행한다.
 
+```java
+	protected void writeInternal(Object object, @Nullable Type type, HttpOutputMessage outputMessage)
+			throws IOException, HttpMessageNotWritableException {
 
+		MediaType contentType = outputMessage.getHeaders().getContentType();
+		JsonEncoding encoding = getJsonEncoding(contentType);
 
-이 메소드에서 객체를 JSON으로 변환하는데 Java Bean인 `BeanSerializer`를 생성 후 관련 정보를 가지는 `properties`를 저장한다.
-`properties`는 아래와 같이 `getter` 메소드와 `setter` 메소드 등과 같은 정보를 가지고 있으며, 이 정보를 토대로 `getter` 함수로부터 값을 가져와 JSON으로 변환한다.
+		Class<?> clazz = (object instanceof MappingJacksonValue mappingJacksonValue ?
+				mappingJacksonValue.getValue().getClass() : object.getClass());
+		ObjectMapper objectMapper = selectObjectMapper(clazz, contentType);
+		Assert.state(objectMapper != null, () -> "No ObjectMapper for " + clazz.getName());
 
-![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/fbc581c8-4fc5-414e-bfd4-459ae7129fd3)
+		OutputStream outputStream = StreamUtils.nonClosing(outputMessage.getBody());
+		try (JsonGenerator generator = objectMapper.getFactory().createGenerator(outputStream, encoding)) {
+			writePrefix(generator, object);
+
+			Object value = object;
+			Class<?> serializationView = null;
+			FilterProvider filters = null;
+			JavaType javaType = null;
+
+			objectWriter = customizeWriter(objectWriter, javaType, contentType);
+			objectWriter.writeValue(generator, value);
+
+			writeSuffix(generator, object);
+			generator.flush();
+		}
+	}
+```
+위를 보면 `ObjectWrite`를 통해서 응답을 생성하는데 이때 객체가 JSON으로 직렬화가 일어난다.
+
+![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/91cb2871-d1c0-4255-a4cb-2a93f9f97488)
+
+stack traces를 보면 최종적으로 `BeanPropertyWriter` 에서 `serializeAsField()`가 실행되는데 이 부분에서 `getter` 메소드가 사용된다.
+
+```java
+    public void serializeAsField(Object bean, JsonGenerator gen,
+            SerializerProvider prov) throws Exception {
+        // inlined 'get()'
+        final Object value = (_accessorMethod == null) ? _field.get(bean)
+                : _accessorMethod.invoke(bean, (Object[]) null);
+
+        // Null handling is bit different, check that first
+        if (value == null) {
+            // 20-Jun-2022, tatu: Defer checking of null, see [databind#3481]
+            if((_suppressableValue != null)
+                    && prov.includeFilterSuppressNulls(_suppressableValue)) {
+                return;
+            }
+            if (_nullSerializer != null) {
+                gen.writeFieldName(_name);
+                _nullSerializer.serialize(null, gen, prov);
+            }
+            return;
+        }
+        // then find serializer to use
+        JsonSerializer<Object> ser = _serializer;
+        if (ser == null) {
+            Class<?> cls = value.getClass();
+            PropertySerializerMap m = _dynamicSerializers;
+            ser = m.serializerFor(cls);
+            if (ser == null) {
+                ser = _findAndAddDynamic(m, cls, prov);
+            }
+        }
+        // and then see if we must suppress certain values (default, empty)
+        if (_suppressableValue != null) {
+            if (MARKER_FOR_EMPTY == _suppressableValue) {
+                if (ser.isEmpty(prov, value)) {
+                    return;
+                }
+            } else if (_suppressableValue.equals(value)) {
+                return;
+            }
+        }
+        // For non-nulls: simple check for direct cycles
+        if (value == bean) {
+            // four choices: exception; handled by call; pass-through or write null
+            if (_handleSelfReference(bean, gen, prov, ser)) {
+                return;
+            }
+        }
+        gen.writeFieldName(_name);
+        if (_typeSerializer == null) {
+            ser.serialize(value, gen, prov);
+        } else {
+            ser.serializeWithType(value, gen, prov, _typeSerializer);
+        }
+    }
+```
 
 # 참고, Java Bean 이란?
 

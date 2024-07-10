@@ -1,6 +1,6 @@
-# SliceResponse 응답에 필드가 안나와요.
+# 문제 상황
 
-## 문제 상황
+## SliceResponse 응답에 필드가 안나와요.
 
 ```java
     public class SliceResponse<T> extends ApiResponse {

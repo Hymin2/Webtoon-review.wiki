@@ -125,3 +125,14 @@ public class RequestResponseBodyMethodProcessor extends AbstractMessageConverter
 `properties`는 아래와 같이 `getter` 메소드와 `setter` 메소드 등과 같은 정보를 가지고 있으며, 이 정보를 토대로 `getter` 함수로부터 값을 가져와 JSON으로 변환한다.
 
 ![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/fbc581c8-4fc5-414e-bfd4-459ae7129fd3)
+
+# 참고, Java Bean 이란?
+
+Java Bean이란 Java Bean 규약을 따르는 객체다. (Spring의 Bean과는 다른 개념)
+Java Bean 규약은 다음과 같다.
+
+ 1. 기본 생성자를 가짐
+ 2. getter, setter 메소드를 가짐
+ 3. 두 메소드는 public이여야 함
+ 4. 멤버 변수는 private로 설정
+ 5. 직렬화 되어있어야 함 

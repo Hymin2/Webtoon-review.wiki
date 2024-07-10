@@ -37,8 +37,88 @@ public RestResponse sliceTest() {
 > Author:
 > Rossen Stoyanchev, Sam Brannen
 
-대충 `@Controller`와 `@ResponseBody`를 갖고 있고, `HandlerMapping`과 `HandlerAdapter`가 `RequestMappingHandlerMapping`와 `RequestMappingHandlerAdapter`가 사용된다고 한다. 이제 이 부분을 살펴보자.
+대충 `@Controller`와 `@ResponseBody`를 갖고 있고, `HandlerMapping`과 `HandlerAdapter`가 `RequestMappingHandlerMapping`와 `RequestMappingHandlerAdapter`가 사용된다고 한다. `HandlerMapping`은 클라이언트의 요청이 들어왔을 때 적절한 Controller를 찾아주는 역할을 하므로 우리는 요청을 처리하는 Adapter를 살펴보자.
 
+```java
+public class DispatcherServlet extends FrameworkServlet {
 
+    protected void doDispatch(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        .
+        .
+        .
 
+        mv = ha.handle(processedRequest, response, mappedHandler.getHandler()); // HandlerAdapter의 handle() 실행
+    }
+}
+```
+
+`DispatcherServlet`은 `HandlerAdapter`를 통해 실제 메소드를 실행한다.
+
+```java
+public class RequestMappingHandlerAdapter extends AbstractHandlerMethodAdapter
+		implements BeanFactoryAware, InitializingBean {
+    protected ModelAndView handleInternal(HttpServletRequest request,
+			HttpServletResponse response, HandlerMethod handlerMethod) throws Exception {
+        .
+        .
+        .
+        mav = invokeHandlerMethod(request, response, handlerMethod);
+    }
+
+    protected ModelAndView invokeHandlerMethod(HttpServletRequest request,
+			HttpServletResponse response, HandlerMethod handlerMethod) throws Exception {
+        .
+        .
+        .
+        invocableMethod.invokeAndHandle(webRequest, mavContainer);
+    }
+}
+```
+
+`RequestMappingHandlerAdapter`는 request와 response 객체를 받아 `invokeHandlerMethod()`에서 실제 메소드를 실행하는 `InvocableHandlerMethod`를 실행한다.
+
+```java
+public class ServletInvocableHandlerMethod extends InvocableHandlerMethod {
+    public void invokeAndHandle(ServletWebRequest webRequest, ModelAndViewContainer mavContainer,
+			Object... providedArgs) throws Exception {
+
+        Object returnValue = invokeForRequest(webRequest, mavContainer, providedArgs);
+
+        .
+        .
+        .
+
+        this.returnValueHandlers.handleReturnValue(returnValue, getReturnValueType(returnValue), mavContainer, webRequest);
+    }
+}
+```
+
+위에서 요청을 처리하는 Method를 실행 후 returnValue를 받는다. 받은 returnValue를 returnValueHandler에게 다시 넘겨준다.
+그리고 `RequestResponseBodyMethodProcessor`에서
+
+```java
+public class RequestResponseBodyMethodProcessor extends AbstractMessageConverterMethodProcessor {
+	public void handleReturnValue(@Nullable Object returnValue, MethodParameter returnType,
+			ModelAndViewContainer mavContainer, NativeWebRequest webRequest)
+			throws IOException, HttpMediaTypeNotAcceptableException, HttpMessageNotWritableException {
+
+		mavContainer.setRequestHandled(true);
+		ServletServerHttpRequest inputMessage = createInputMessage(webRequest);
+		ServletServerHttpResponse outputMessage = createOutputMessage(webRequest);
+
+		if (returnValue instanceof ProblemDetail detail) {
+			outputMessage.setStatusCode(HttpStatusCode.valueOf(detail.getStatus()));
+			if (detail.getInstance() == null) {
+				URI path = URI.create(inputMessage.getServletRequest().getRequestURI());
+				detail.setInstance(path);
+			}
+		}
+
+		// Try even with null return value. ResponseBodyAdvice could get involved.
+		writeWithMessageConverters(returnValue, returnType, inputMessage, outputMessage);
+	}
+}
+```
+
+`writeWithMessageConverters()`에서 드디어 우리가 작성한 `testSlice()` 메소드의 `returnValue`를 변환하는 메소드를 실행한다.
 

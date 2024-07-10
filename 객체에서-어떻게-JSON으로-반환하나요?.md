@@ -210,6 +210,10 @@ stack traces를 보면 최종적으로 `BeanPropertyWriter` 에서 `serializeAsF
     }
 ```
 
+![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/6c481c56-3ac9-4f58-8cdd-b871c985eaff)
+
+`accessoMethod`가 `getter`인 모습
+
 # 참고, Java Bean 이란?
 
 Java Bean이란 Java Bean 규약을 따르는 객체다. (Spring의 Bean과는 다른 개념)

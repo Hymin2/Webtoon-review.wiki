@@ -43,9 +43,8 @@ public RestResponse sliceTest() {
 public class DispatcherServlet extends FrameworkServlet {
 
     protected void doDispatch(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        .
-        .
-        .
+      
+        ...
 
         mv = ha.handle(processedRequest, response, mappedHandler.getHandler()); // HandlerAdapter의 handle() 실행
     }
@@ -59,17 +58,15 @@ public class RequestMappingHandlerAdapter extends AbstractHandlerMethodAdapter
 		implements BeanFactoryAware, InitializingBean {
     protected ModelAndView handleInternal(HttpServletRequest request,
 			HttpServletResponse response, HandlerMethod handlerMethod) throws Exception {
-        .
-        .
-        .
+        ...
+
         mav = invokeHandlerMethod(request, response, handlerMethod);
     }
 
     protected ModelAndView invokeHandlerMethod(HttpServletRequest request,
 			HttpServletResponse response, HandlerMethod handlerMethod) throws Exception {
-        .
-        .
-        .
+        ...
+
         invocableMethod.invokeAndHandle(webRequest, mavContainer);
     }
 }

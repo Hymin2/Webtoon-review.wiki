@@ -21,6 +21,8 @@ public RestResponse sliceTest() {
 
 당연히 `SliceResponse`의 모든 필드가 응답으로 나올 줄 알았지만 아니였다. 엥??
 
+![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/f3c849ef-12d6-4365-b6a8-2f016934db66)
+
 # 원인
 
 문제는 간단하게도 get함수가 없기 때문이다. **Spring Boot는 get함수를 활용하여 객체를 JSON으로 변환**하는데, 당연히 사용할 get함수가 없으니 응답으로 나오지 않았다.

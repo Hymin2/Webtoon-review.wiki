@@ -119,6 +119,33 @@ public class RequestResponseBodyMethodProcessor extends AbstractMessageConverter
 
 `writeWithMessageConverters()`에서 드디어 우리가 작성한 `testSlice()` 메소드의 `returnValue`를 변환하는 메소드를 실행한다.
 
+```java
+public abstract class AbstractMessageConverterMethodProcessor extends AbstractMessageConverterMethodArgumentResolver
+		implements HandlerMethodReturnValueHandler {
+    protected <T> void writeWithMessageConverters(@Nullable T value, MethodParameter returnType,
+	ServletServerHttpRequest inputMessage, ServletServerHttpResponse outputMessage)
+    throws IOException, HttpMediaTypeNotAcceptableException, HttpMessageNotWritableException {
+        ...
+
+        List<MediaType> producibleTypes = getProducibleMediaTypes(request, valueType, targetType); // 실행 가능한 MediaType 확인
+    }
+
+    protected List<MediaType> getProducibleMediaTypes(HttpServletRequest request, Class<?> valueClass, @Nullable Type targetType) {
+	...
+
+        for (HttpMessageConverter<?> converter : this.messageConverters) {
+		if (converter instanceof GenericHttpMessageConverter<?> ghmc && targetType != null) {
+                    if (ghmc.canWrite(targetType, valueClass, null)) {
+			result.addAll(converter.getSupportedMediaTypes(valueClass));
+                    }
+                }
+                else if (converter.canWrite(valueClass, null)) {
+                    result.addAll(converter.getSupportedMediaTypes(valueClass));
+            }
+        }
+    }
+}
+```
 ![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/78630acc-9c21-44ec-a4c0-80990f6062ee)
 
 이 메소드에서 객체를 JSON으로 변환하는데 위 stack traces를 보면 Java Bean인 `BeanSerializer`를 생성 후 관련 정보를 가지는 `properties`를 저장한다.

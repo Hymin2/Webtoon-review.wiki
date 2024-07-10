@@ -121,7 +121,7 @@ public class RequestResponseBodyMethodProcessor extends AbstractMessageConverter
 
 ![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/78630acc-9c21-44ec-a4c0-80990f6062ee)
 
-이 메소드에서 객체를 JSON으로 변환하는데 그 과정에서 Java Bean으로 생성 후 관련 정보를 가지는 properties를 생성한다.
-properties는 getter 메소드와 setter 메소드 등과 같은 정보를 가지고 있으며, 이 정보를 토대로 getter 함수로부터 값을 가져와 JSON으로 변환한다.
+이 메소드에서 객체를 JSON으로 변환하는데 위 stack traces를 보면 Java Bean인 BeanSerializer를 생성 후 관련 정보를 가지는 properties를 저장한다.
+properties는 아래와 같이 getter 메소드와 setter 메소드 등과 같은 정보를 가지고 있으며, 이 정보를 토대로 getter 함수로부터 값을 가져와 JSON으로 변환한다.
 
 ![image](https://github.com/Hymin2/Webtoon-review/assets/96197581/fbc581c8-4fc5-414e-bfd4-459ae7129fd3)

@@ -83,9 +83,7 @@ public class ServletInvocableHandlerMethod extends InvocableHandlerMethod {
 
         Object returnValue = invokeForRequest(webRequest, mavContainer, providedArgs);
 
-        .
-        .
-        .
+        ...
 
         this.returnValueHandlers.handleReturnValue(returnValue, getReturnValueType(returnValue), mavContainer, webRequest);
     }

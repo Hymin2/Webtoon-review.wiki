@@ -25,7 +25,7 @@ public RestResponse sliceTest() {
 
 # 원인
 
-문제는 간단하게도 get함수가 없기 때문이다. **Spring Boot는 get함수를 활용하여 객체를 JSON으로 변환**하는데, 당연히 사용할 get함수가 없으니 응답으로 나오지 않았다.
+문제는 간단하게도 get함수가 없기 때문이다. Spring Boot에서 JSON 응답을 하는 경우 JACKSON 라이브러리를 사용하는데, **JACKSON은 getter함수를 활용하여 객체를 JSON으로 변환**한다. 때문에 당연히 사용할 get함수가 없으니 응답으로 나오지 않았다.
 
 # 살펴보기
 

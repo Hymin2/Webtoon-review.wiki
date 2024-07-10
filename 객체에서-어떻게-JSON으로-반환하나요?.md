@@ -118,4 +118,5 @@ public class RequestResponseBodyMethodProcessor extends AbstractMessageConverter
 ```
 
 `writeWithMessageConverters()`에서 드디어 우리가 작성한 `testSlice()` 메소드의 `returnValue`를 변환하는 메소드를 실행한다.
+이 메소드에서 객체를 JSON으로 변환하는데 그 과정에서 Java Bean으로 생성 후 관련 정보를 가지는 Property를 생성한다. 이 과정에서 getter 함수가 사용된다.
 

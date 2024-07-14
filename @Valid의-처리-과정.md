@@ -8,6 +8,52 @@
 
 위 `LoginInfo` class에서 패턴에 적합하지 않은 값을 보내면 다음과 같은 결과가 나온다.
 
+![image](https://github.com/user-attachments/assets/755437ef-0268-4a34-9fa1-6e9c4f0ccccc)
+
+
 # 처리되는 과정
 
-.
+`DispatcherServlet`을 살펴보자.
+
+```java
+
+mv = ha.handle(processedRequest, response, mappedHandler.getHandler()); // Handler 실행
+
+    catch (Exception ex) {
+        dispatchException = ex;
+    }
+    ...
+processDispatchResult(processedRequest, response, mappedHandler, mv, dispatchException);
+
+```
+
+`doDispatch()`에 핸들러에게 처리를 요청하는데, 실행 중 `Exception`이 발생한다. 발생한 예외를 살펴보면 `MethodArgumentNotValidException`이 발생한다.
+
+![image](https://github.com/user-attachments/assets/f479310c-f878-4582-ae61-59cd4323118b)
+
+위 cause 내용을 보면 **Validation failed for argument[0] in RestResponse...** 이라고 나와있는 것을 볼 수 있다.
+
+```java
+private void processDispatchResult(HttpServletRequest request, HttpServletResponse response,
+			@Nullable HandlerExecutionChain mappedHandler, @Nullable ModelAndView mv,
+			@Nullable Exception exception) throws Exception {
+
+		boolean errorView = false;
+
+		if (exception != null) {
+			if (exception instanceof ModelAndViewDefiningException mavDefiningException) {
+				logger.debug("ModelAndViewDefiningException encountered", exception);
+				mv = mavDefiningException.getModelAndView();
+			}
+			else {
+				Object handler = (mappedHandler != null ? mappedHandler.getHandler() : null);
+				mv = processHandlerException(request, response, handler, exception);
+				errorView = (mv != null);
+			}
+		}
+      ...
+}
+
+```
+`processDispatchResult()`에서 `exception`이 `null`이 아니므로 `exception`을 처리한다. 
+

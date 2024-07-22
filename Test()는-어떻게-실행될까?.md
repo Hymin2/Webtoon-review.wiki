@@ -8,11 +8,19 @@ Spring Boot에서 요청을 처리하기 위한 핵심인 부분은 `DispatcherS
 
 위 이미지는 Spring Boot에서 요청이 처리되는 과정을 시각화한 것이다. 
 
-# 코드 살펴보기
+# Stack Trace 살펴보기
 
-`/test`에 요청을 보내 Test()가 실제로 어떻게 실행되는지 살펴보자.
+`/test`에 요청을 보내 `Test()`가 실제로 어떻게 실행되는지 살펴보자.
 
-Test()가 실행될 때 stack trace를 보면 대략적인 흐름은 다음과 같다.
+`Test()`가 실행될 때 stack trace를 보면 대략적인 흐름은 다음과 같다.
 
 ![image](https://github.com/user-attachments/assets/770054e3-bd53-4a26-a86a-458eb8a70b09)
+
+Spring Boot는 기본적으로 Apache Tomcat을 내장하고 있다. Apache Tomcat이란 Java 기반의 서블릿 컨테이너, 웹 애플리케이션 서버이다. `coyote`는 Http의 요청을 받아 처리하고, `catalina`는 적절한 `Servlet`에게 요청을 위임하는 역할을 하고 있다. Spring Boot에서는 `DispatcherServlet`에 해당한다.
+
+다음으로, 여러 `Filter`를 거치는데 이 과정에서 보안, 로깅 등과 관련한 처리가 여기서 일어난다.
+
+이후 `DispatcherServlet`에서 우리가 작성한 Test()를 실행하기 위한 과정을 거친다.
+
+# DisPatcherServlet 살펴보기
 

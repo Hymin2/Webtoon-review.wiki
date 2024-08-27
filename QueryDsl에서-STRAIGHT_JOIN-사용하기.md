@@ -154,5 +154,5 @@ Hibernate:
             on w1_0.platform_id=p1_0.id
 ```
 
-join이 straight_join으로 변했다. 실제로 적용되는지 쿼리의 성능을 통해 비교해보자.
+join이 straight_join으로 변했다.
 

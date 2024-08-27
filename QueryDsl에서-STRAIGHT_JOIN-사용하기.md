@@ -154,5 +154,5 @@ Hibernate:
             on w1_0.platform_id=p1_0.id
 ```
 
-join이 straight_join으로 변했다.
+join이 straight_join으로 변했다. 하지만 문제는 모든 join이 변한다는 것과 left join일 때도 변하여 SQL 예외가 발생한다는 것이다. 
 
